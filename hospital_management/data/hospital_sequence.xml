@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_hospital_organization" model="ir.sequence">
+        <field name="name">كود تسجيل المستشفى</field>
+        <field name="code">hospital.organization</field>
+        <field name="prefix">HOS/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_pharmacy_registration" model="ir.sequence">
+        <field name="name">كود تسجيل الصيدلية</field>
+        <field name="code">hospital.pharmacy.registration</field>
+        <field name="prefix">PHA/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_lab_registration" model="ir.sequence">
+        <field name="name">كود تسجيل المعمل</field>
+        <field name="code">hospital.lab.registration</field>
+        <field name="prefix">LBR/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_organization_payment" model="ir.sequence">
+        <field name="name">إيصال سداد تسجيل المستشفى</field>
+        <field name="code">hospital.organization.payment</field>
+        <field name="prefix">PAY-HOS/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_pharmacy_payment" model="ir.sequence">
+        <field name="name">إيصال سداد تسجيل الصيدلية</field>
+        <field name="code">hospital.pharmacy.payment</field>
+        <field name="prefix">PAY-PHA/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_lab_payment" model="ir.sequence">
+        <field name="name">إيصال سداد تسجيل المعمل</field>
+        <field name="code">hospital.lab.payment</field>
+        <field name="prefix">PAY-LAB/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_appointment" model="ir.sequence">
+        <field name="name">رقم متابعة مقابلة المريض</field>
+        <field name="code">hospital.appointment</field>
+        <field name="prefix">HSP/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_lab_order" model="ir.sequence">
+        <field name="name">رقم طلب الفحص</field>
+        <field name="code">hospital.lab.order</field>
+        <field name="prefix">LAB/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_prescription" model="ir.sequence">
+        <field name="name">رقم الوصفة الطبية</field>
+        <field name="code">hospital.prescription</field>
+        <field name="prefix">RX/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_hospital_medical_report" model="ir.sequence">
+        <field name="name">رقم التقرير الطبي</field>
+        <field name="code">hospital.medical.report</field>
+        <field name="prefix">MR/%(y)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

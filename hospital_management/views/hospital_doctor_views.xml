@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_specialty_tree" model="ir.ui.view">
+        <field name="name">hospital.specialty.tree</field>
+        <field name="model">hospital.specialty</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_specialty_form" model="ir.ui.view">
+        <field name="name">hospital.specialty.form</field>
+        <field name="model">hospital.specialty</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة جديد" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف هذا التخصص؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hospital_specialty" model="ir.actions.act_window">
+        <field name="name">التخصصات</field>
+        <field name="res_model">hospital.specialty</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_doctor_tree" model="ir.ui.view">
+        <field name="name">hospital.doctor.tree</field>
+        <field name="model">hospital.doctor</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="hospital_id"/>
+                <field name="specialty_id"/>
+                <field name="phone"/>
+                <field name="consultation_fee"/>
+                <field name="appointment_count"/>
+                <field name="total_revenue"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_doctor_form" model="ir.ui.view">
+        <field name="name">hospital.doctor.form</field>
+        <field name="model">hospital.doctor</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة طبيب" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_view_available_medicines" type="object" string="عرض الأدوية المتوفرة" icon="fa-medkit"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف الطبيب؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="hospital_id"/>
+                            <field name="specialty_id"/>
+                            <field name="phone"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="consultation_fee"/>
+                            <field name="appointment_count" readonly="1"/>
+                            <field name="total_revenue" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="المقابلات">
+                            <field name="appointment_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hospital_doctor" model="ir.actions.act_window">
+        <field name="name">الأطباء</field>
+        <field name="res_model">hospital.doctor</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_doctor_search" model="ir.ui.view">
+        <field name="name">hospital.doctor.search</field>
+        <field name="model">hospital.doctor</field>
+        <field name="arch" type="xml">
+            <search string="بحث الأطباء">
+                <field name="name"/>
+                <field name="hospital_id"/>
+                <field name="specialty_id"/>
+                <field name="phone"/>
+                <filter name="active" string="النشطون" domain="[('active', '=', True)]"/>
+                <filter name="inactive" string="المؤرشفون" domain="[('active', '=', False)]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_hospital" string="المستشفى" context="{'group_by': 'hospital_id'}"/>
+                    <filter name="group_specialty" string="التخصص" context="{'group_by': 'specialty_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <menuitem id="menu_hospital_doctors" name="الأطباء" parent="menu_hospital_partners" action="action_hospital_doctor" sequence="10"/>
+    <menuitem id="menu_hospital_specialties" name="التخصصات" parent="menu_hospital_config" action="action_hospital_specialty" sequence="10"/>
+</odoo>

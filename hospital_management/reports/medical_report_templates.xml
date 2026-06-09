@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_hospital_medical_report" model="ir.actions.report">
+        <field name="name">التقرير الطبي</field>
+        <field name="model">hospital.medical.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hospital_management.report_hospital_medical_report</field>
+        <field name="report_file">hospital_management.report_hospital_medical_report</field>
+        <field name="binding_model_id" ref="model_hospital_medical_report"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_hospital_medical_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="text-align: right; font-family: 'DejaVu Sans', sans-serif;">
+                        <h2>التقرير الطبي</h2>
+                        <div class="row mt16 mb16">
+                            <div class="col-6">
+                                <strong>رقم التقرير:</strong>
+                                <span t-field="doc.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>التاريخ:</strong>
+                                <span t-field="doc.report_date"/>
+                            </div>
+                        </div>
+                        <div class="row mb16">
+                            <div class="col-6">
+                                <strong>المريض:</strong>
+                                <span t-field="doc.patient_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>رقم المتابعة:</strong>
+                                <span t-field="doc.appointment_id.name"/>
+                            </div>
+                        </div>
+                        <div class="row mb16">
+                            <div class="col-6">
+                                <strong>الطبيب:</strong>
+                                <span t-field="doc.doctor_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>التخصص:</strong>
+                                <span t-field="doc.doctor_id.specialty_id.name"/>
+                            </div>
+                        </div>
+                        <h4>التشخيص</h4>
+                        <p t-field="doc.diagnosis"/>
+                        <h4>ملخص نتائج الفحوصات</h4>
+                        <p t-field="doc.lab_summary"/>
+                        <h4>العلاج</h4>
+                        <p t-field="doc.treatment"/>
+                        <h4>التوصيات</h4>
+                        <p t-field="doc.recommendations"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

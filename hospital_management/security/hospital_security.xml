@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_hospital" model="ir.module.category">
+        <field name="name">المستشفى</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <record id="group_hospital_user" model="res.groups">
+        <field name="name">مستخدم المستشفى</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_hospital_facility_user" model="res.groups">
+        <field name="name">موظف مستشفى</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_user'))]"/>
+    </record>
+
+    <record id="group_hospital_admin" model="res.groups">
+        <field name="name">مدير المستشفى</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="group_hospital_reception" model="res.groups">
+        <field name="name">استقبال المستشفى</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="group_hospital_accountant" model="res.groups">
+        <field name="name">قسم الحسابات</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="group_hospital_contract_approver" model="res.groups">
+        <field name="name">مسؤول اعتماد العقود</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_user'))]"/>
+    </record>
+
+    <record id="group_hospital_doctor" model="res.groups">
+        <field name="name">طبيب</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_user'))]"/>
+    </record>
+
+    <record id="group_hospital_lab_user" model="res.groups">
+        <field name="name">مستخدم معمل</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_user'))]"/>
+    </record>
+
+    <record id="group_hospital_pharmacy_user" model="res.groups">
+        <field name="name">مستخدم صيدلية</field>
+        <field name="category_id" ref="module_category_hospital"/>
+        <field name="implied_ids" eval="[(4, ref('group_hospital_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_organization" model="ir.rule">
+        <field name="name">المستشفى: بياناته فقط</field>
+        <field name="model_id" ref="model_hospital_organization"/>
+        <field name="domain_force">[('id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_doctors" model="ir.rule">
+        <field name="name">المستشفى: أطباؤه فقط</field>
+        <field name="model_id" ref="model_hospital_doctor"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_patients" model="ir.rule">
+        <field name="name">المستشفى: مرضاه فقط</field>
+        <field name="model_id" ref="model_hospital_patient"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_appointments" model="ir.rule">
+        <field name="name">المستشفى: مقابلاته فقط</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_labs" model="ir.rule">
+        <field name="name">المستشفى: معامله فقط</field>
+        <field name="model_id" ref="model_hospital_lab"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_pharmacies" model="ir.rule">
+        <field name="name">المستشفى: صيدلياته فقط</field>
+        <field name="model_id" ref="model_hospital_pharmacy"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_lab_orders" model="ir.rule">
+        <field name="name">المستشفى: طلبات فحوصاته فقط</field>
+        <field name="model_id" ref="model_hospital_lab_order"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_prescriptions" model="ir.rule">
+        <field name="name">المستشفى: وصفاته فقط</field>
+        <field name="model_id" ref="model_hospital_prescription"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_reports" model="ir.rule">
+        <field name="name">المستشفى: تقاريره فقط</field>
+        <field name="model_id" ref="model_hospital_medical_report"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_stock" model="ir.rule">
+        <field name="name">المستشفى: مخزون صيدلياته فقط</field>
+        <field name="model_id" ref="model_hospital_pharmacy_stock"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_lab_availability" model="ir.rule">
+        <field name="name">المستشفى: توفر فحوصات معامله فقط</field>
+        <field name="model_id" ref="model_hospital_lab_test_availability"/>
+        <field name="domain_force">[('lab_id.hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_facility_own_user_profiles" model="ir.rule">
+        <field name="name">المستشفى: مستخدموه فقط</field>
+        <field name="model_id" ref="model_hospital_user_profile"/>
+        <field name="domain_force">[('hospital_id', '=', user.hospital_organization_id.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_facility_user'))]"/>
+    </record>
+
+    <record id="rule_hospital_doctor_own_profile" model="ir.rule">
+        <field name="name">الطبيب: سجله الشخصي فقط</field>
+        <field name="model_id" ref="model_hospital_doctor"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_doctor'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_doctor_own_appointments" model="ir.rule">
+        <field name="name">الطبيب: مقابلاته فقط</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="domain_force">[('doctor_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_doctor'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_doctor_own_patients" model="ir.rule">
+        <field name="name">الطبيب: مرضاه فقط</field>
+        <field name="model_id" ref="model_hospital_patient"/>
+        <field name="domain_force">[('appointment_ids.doctor_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_doctor'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_doctor_own_lab_orders" model="ir.rule">
+        <field name="name">الطبيب: طلبات فحوصاته فقط</field>
+        <field name="model_id" ref="model_hospital_lab_order"/>
+        <field name="domain_force">[('doctor_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_doctor'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_doctor_own_prescriptions" model="ir.rule">
+        <field name="name">الطبيب: وصفاته فقط</field>
+        <field name="model_id" ref="model_hospital_prescription"/>
+        <field name="domain_force">[('doctor_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_doctor'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_doctor_own_reports" model="ir.rule">
+        <field name="name">الطبيب: تقاريره فقط</field>
+        <field name="model_id" ref="model_hospital_medical_report"/>
+        <field name="domain_force">[('doctor_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_doctor'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_lab_own_profile" model="ir.rule">
+        <field name="name">المعمل: سجله فقط</field>
+        <field name="model_id" ref="model_hospital_lab"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_lab_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_lab_own_orders" model="ir.rule">
+        <field name="name">المعمل: طلبات الفحوصات الموجهة إليه فقط</field>
+        <field name="model_id" ref="model_hospital_lab_order"/>
+        <field name="domain_force">[('lab_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_lab_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_lab_related_appointments" model="ir.rule">
+        <field name="name">المعمل: المقابلات المرتبطة بطلباته فقط</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="domain_force">[('lab_order_ids.lab_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_lab_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_lab_related_patients" model="ir.rule">
+        <field name="name">المعمل: مرضى طلباته فقط</field>
+        <field name="model_id" ref="model_hospital_patient"/>
+        <field name="domain_force">[('appointment_ids.lab_order_ids.lab_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_lab_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_lab_own_availability" model="ir.rule">
+        <field name="name">المعمل: فحوصاته المتوفرة فقط</field>
+        <field name="model_id" ref="model_hospital_lab_test_availability"/>
+        <field name="domain_force">[('lab_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_lab_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_hospital_pharmacy_own_profile" model="ir.rule">
+        <field name="name">الصيدلية: سجلها فقط</field>
+        <field name="model_id" ref="model_hospital_pharmacy"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_pharmacy_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_pharmacy_own_prescriptions" model="ir.rule">
+        <field name="name">الصيدلية: الوصفات الموجهة إليها فقط</field>
+        <field name="model_id" ref="model_hospital_prescription"/>
+        <field name="domain_force">[('pharmacy_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_pharmacy_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_pharmacy_related_appointments" model="ir.rule">
+        <field name="name">الصيدلية: المقابلات المرتبطة بوصفاتها فقط</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="domain_force">[('prescription_ids.pharmacy_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_pharmacy_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_pharmacy_related_patients" model="ir.rule">
+        <field name="name">الصيدلية: مرضى وصفاتها فقط</field>
+        <field name="model_id" ref="model_hospital_patient"/>
+        <field name="domain_force">[('appointment_ids.prescription_ids.pharmacy_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_pharmacy_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_hospital_pharmacy_own_stock" model="ir.rule">
+        <field name="name">الصيدلية: مخزونها فقط</field>
+        <field name="model_id" ref="model_hospital_pharmacy_stock"/>
+        <field name="domain_force">[('pharmacy_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_hospital_pharmacy_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

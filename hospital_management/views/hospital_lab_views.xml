@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_lab_test_tree" model="ir.ui.view">
+        <field name="name">hospital.lab.test.tree</field>
+        <field name="model">hospital.lab.test</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="price"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_lab_test_form" model="ir.ui.view">
+        <field name="name">hospital.lab.test.form</field>
+        <field name="model">hospital.lab.test</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة فحص" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف الفحص؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="price"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hospital_lab_test" model="ir.actions.act_window">
+        <field name="name">الفحوصات الطبية</field>
+        <field name="res_model">hospital.lab.test</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_lab_tree" model="ir.ui.view">
+        <field name="name">hospital.lab.tree</field>
+        <field name="model">hospital.lab</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="hospital_id"/>
+                <field name="area"/>
+                <field name="phone"/>
+                <field name="contract_state"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_lab_form" model="ir.ui.view">
+        <field name="name">hospital.lab.form</field>
+        <field name="model">hospital.lab</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_submit_contract" type="object" string="إرسال العقد للموافقة" class="btn-primary" attrs="{'invisible': [('contract_state', 'not in', ('draft', 'rejected'))]}"/>
+                    <button name="action_create_new" type="object" string="إضافة معمل" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف المعمل؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                    <field name="contract_state" widget="statusbar" statusbar_visible="draft,submitted,approved,rejected"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="hospital_id"/>
+                            <field name="area"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="العقد">
+                            <group>
+                                <field name="contract_date"/>
+                                <field name="contract_expiry_date"/>
+                                <field name="contract_file" filename="contract_filename"/>
+                                <field name="contract_filename" invisible="1"/>
+                                <field name="contract_notes"/>
+                            </group>
+                        </page>
+                        <page string="توفر الفحوصات">
+                            <field name="availability_line_ids">
+                                <tree editable="bottom">
+                                    <field name="test_id"/>
+                                    <field name="available"/>
+                                    <field name="daily_capacity"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="price"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="الفحوصات القديمة">
+                            <field name="test_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_lab_contract_tree" model="ir.ui.view">
+        <field name="name">hospital.lab.contract.tree</field>
+        <field name="model">hospital.lab</field>
+        <field name="inherit_id" ref="view_hospital_lab_tree"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <field name="contract_state" position="after">
+                <field name="registration_code"/>
+                <field name="registration_fee"/>
+                <field name="payment_state"/>
+                <field name="payment_receipt"/>
+                <button name="action_approve_contract" type="object" string="اعتماد" icon="fa-check" attrs="{'invisible': [('contract_state', '=', 'approved')]}"/>
+                <button name="action_reject_contract" type="object" string="رفض" icon="fa-times" attrs="{'invisible': [('contract_state', 'in', ('approved', 'rejected'))]}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_hospital_lab_contract_form" model="ir.ui.view">
+        <field name="name">hospital.lab.contract.form</field>
+        <field name="model">hospital.lab</field>
+        <field name="inherit_id" ref="view_hospital_lab_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <button name="action_submit_contract" position="after">
+                <button name="action_confirm_registration_payment" type="object" string="تأكيد السداد" class="btn-primary" attrs="{'invisible': [('payment_state', '=', 'paid')]}"/>
+                <button name="action_refund_registration_payment" type="object" string="رد السداد" attrs="{'invisible': [('payment_state', '!=', 'paid')]}"/>
+                <button name="action_print_registration_receipt" type="object" string="طباعة الإيصال" attrs="{'invisible': [('payment_state', '!=', 'paid')]}"/>
+                <button name="action_approve_contract" type="object" string="الموافقة وتوليد الكود" class="btn-primary" attrs="{'invisible': [('contract_state', '=', 'approved')]}"/>
+                <button name="action_reject_contract" type="object" string="رفض العقد" attrs="{'invisible': [('contract_state', 'in', ('approved', 'rejected'))]}"/>
+            </button>
+            <field name="area" position="before">
+                <field name="registration_code" readonly="1"/>
+            </field>
+            <notebook position="inside">
+                <page string="السداد">
+                    <group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="registration_fee"/>
+                            <field name="payment_state" readonly="1"/>
+                            <field name="payment_method"/>
+                            <field name="payment_reference"/>
+                        </group>
+                        <group>
+                            <field name="payment_receipt" readonly="1"/>
+                            <field name="payment_date" readonly="1"/>
+                            <field name="payment_confirmed_by" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="action_hospital_pending_lab_contracts" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_hospital_lab_contract_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_hospital_lab_contract_form')})]"/>
+    </record>
+
+    <record id="action_hospital_lab" model="ir.actions.act_window">
+        <field name="name">المعامل</field>
+        <field name="res_model">hospital.lab</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_lab_search" model="ir.ui.view">
+        <field name="name">hospital.lab.search</field>
+        <field name="model">hospital.lab</field>
+        <field name="arch" type="xml">
+            <search string="بحث المعامل">
+                <field name="name"/>
+                <field name="hospital_id"/>
+                <field name="area"/>
+                <field name="phone"/>
+                <field name="test_ids"/>
+                <filter name="active" string="النشطة" domain="[('active', '=', True)]"/>
+                <filter name="submitted" string="بانتظار الموافقة" domain="[('contract_state', '=', 'submitted')]"/>
+                <filter name="approved" string="المعتمدة" domain="[('contract_state', '=', 'approved')]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_hospital" string="المستشفى" context="{'group_by': 'hospital_id'}"/>
+                    <filter name="group_area" string="المنطقة" context="{'group_by': 'area'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hospital_lab_order_tree" model="ir.ui.view">
+        <field name="name">hospital.lab.order.tree</field>
+        <field name="model">hospital.lab.order</field>
+        <field name="arch" type="xml">
+            <tree create="true" edit="true" delete="true" decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="appointment_id"/>
+                <field name="patient_id"/>
+                <field name="test_id"/>
+                <field name="lab_id"/>
+                <field name="test_fee"/>
+                <field name="payment_state"/>
+                <field name="result_choice"/>
+                <field name="state"/>
+                <field name="result_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_lab_order_form" model="ir.ui.view">
+        <field name="name">hospital.lab.order.form</field>
+        <field name="model">hospital.lab.order</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة طلب فحص" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف طلب الفحص؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                    <button name="action_view_lab_tests" type="object" string="عرض فحوصات المعمل"/>
+                    <button name="action_confirm_lab_payment" type="object" string="اعتماد سداد الفحص" class="btn-primary" attrs="{'invisible': [('payment_state', '=', 'paid')]}" groups="hospital_management.group_hospital_accountant,hospital_management.group_hospital_admin,base.group_system"/>
+                    <button name="action_send_result" type="object" string="إرسال النتيجة" class="btn-primary" attrs="{'invisible': ['|', ('payment_state', '!=', 'paid'), ('state', '=', 'done')]}"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="appointment_id"/>
+                            <field name="patient_id" readonly="1"/>
+                            <field name="doctor_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="test_id"/>
+                            <field name="available_lab_ids" invisible="1"/>
+                            <field name="lab_id" domain="[('id', 'in', available_lab_ids)]" options="{'no_create': True}"/>
+                            <field name="request_date"/>
+                            <field name="result_date" readonly="1"/>
+                        </group>
+                        <group string="سداد الفحص">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="test_fee"/>
+                            <field name="paid_amount"/>
+                            <field name="payment_method"/>
+                            <field name="payment_reference" attrs="{'required': [('payment_method', '!=', 'cash')]}"/>
+                            <field name="payment_state" readonly="1"/>
+                            <field name="payment_date" readonly="1"/>
+                            <field name="payment_confirmed_by" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="نتيجة الفحص">
+                        <field name="result_choice" attrs="{'readonly': [('payment_state', '!=', 'paid')]}"/>
+                        <field name="result"
+                               placeholder="تفاصيل أو ملاحظات إضافية اختيارية"
+                               attrs="{'readonly': [('payment_state', '!=', 'paid')], 'required': [('result_choice', '=', 'other')]}"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hospital_lab_order" model="ir.actions.act_window">
+        <field name="name">طلبات الفحص</field>
+        <field name="res_model">hospital.lab.order</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_lab_order_search" model="ir.ui.view">
+        <field name="name">hospital.lab.order.search</field>
+        <field name="model">hospital.lab.order</field>
+        <field name="arch" type="xml">
+            <search string="بحث طلبات الفحص">
+                <field name="name"/>
+                <field name="appointment_id"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="test_id"/>
+                <field name="lab_id"/>
+                <filter name="requested" string="بانتظار النتيجة" domain="[('state', '=', 'requested')]"/>
+                <filter name="done" string="مكتملة" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_lab" string="المعمل" context="{'group_by': 'lab_id'}"/>
+                    <filter name="group_test" string="الفحص" context="{'group_by': 'test_id'}"/>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <menuitem id="menu_hospital_lab_orders" name="طلبات الفحص" parent="menu_hospital_operations" action="action_hospital_lab_order" sequence="30"/>
+    <menuitem id="menu_hospital_labs" name="المعامل" parent="menu_hospital_partners" action="action_hospital_lab" sequence="20"/>
+    <menuitem id="menu_hospital_lab_tests" name="الفحوصات الطبية" parent="menu_hospital_config" action="action_hospital_lab_test" sequence="20"/>
+
+    <record id="view_hospital_lab_payment_pivot" model="ir.ui.view">
+        <field name="name">hospital.lab.payment.pivot</field>
+        <field name="model">hospital.lab</field>
+        <field name="arch" type="xml">
+            <pivot string="سداد المعامل">
+                <field name="payment_date" interval="month" type="row"/>
+                <field name="payment_method" type="col"/>
+                <field name="registration_fee" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_hospital_lab_payments" model="ir.actions.act_window">
+        <field name="name">سداد المعامل</field>
+        <field name="res_model">hospital.lab</field>
+        <field name="view_mode">tree,pivot,form</field>
+        <field name="domain">[('payment_state', '=', 'paid')]</field>
+        <field name="context">{'search_default_paid': 1}</field>
+    </record>
+
+    <record id="menu_hospital_lab_payments" model="ir.ui.menu">
+        <field name="name">سداد المعامل</field>
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

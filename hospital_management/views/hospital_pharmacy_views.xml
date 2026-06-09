@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_pharmacy_tree" model="ir.ui.view">
+        <field name="name">hospital.pharmacy.tree</field>
+        <field name="model">hospital.pharmacy</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="hospital_id"/>
+                <field name="area"/>
+                <field name="phone"/>
+                <field name="contract_state"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_pharmacy_form" model="ir.ui.view">
+        <field name="name">hospital.pharmacy.form</field>
+        <field name="model">hospital.pharmacy</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_submit_contract" type="object" string="إرسال العقد للموافقة" class="btn-primary" attrs="{'invisible': [('contract_state', 'not in', ('draft', 'rejected'))]}"/>
+                    <button name="action_create_new" type="object" string="إضافة صيدلية" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف الصيدلية؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                    <field name="contract_state" widget="statusbar" statusbar_visible="draft,submitted,approved,rejected"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="hospital_id"/>
+                            <field name="area"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="العقد">
+                            <group>
+                                <field name="contract_date"/>
+                                <field name="contract_expiry_date"/>
+                                <field name="contract_file" filename="contract_filename"/>
+                                <field name="contract_filename" invisible="1"/>
+                                <field name="contract_notes"/>
+                            </group>
+                        </page>
+                        <page string="مخزون الأدوية">
+                            <field name="stock_ids">
+                                <tree editable="bottom" decoration-danger="availability_state in ('out', 'expired')" decoration-warning="availability_state == 'low'">
+                                    <field name="medicine_id"/>
+                                    <field name="medicine_type" readonly="1"/>
+                                    <field name="quantity"/>
+                                    <field name="unit"/>
+                                    <field name="batch_number"/>
+                                    <field name="expiry_date"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="sale_price"/>
+                                    <field name="availability_state" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_pharmacy_contract_tree" model="ir.ui.view">
+        <field name="name">hospital.pharmacy.contract.tree</field>
+        <field name="model">hospital.pharmacy</field>
+        <field name="inherit_id" ref="view_hospital_pharmacy_tree"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <field name="contract_state" position="after">
+                <field name="registration_code"/>
+                <field name="registration_fee"/>
+                <field name="payment_state"/>
+                <field name="payment_receipt"/>
+                <button name="action_approve_contract" type="object" string="اعتماد" icon="fa-check" attrs="{'invisible': [('contract_state', '=', 'approved')]}"/>
+                <button name="action_reject_contract" type="object" string="رفض" icon="fa-times" attrs="{'invisible': [('contract_state', 'in', ('approved', 'rejected'))]}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_hospital_pharmacy_contract_form" model="ir.ui.view">
+        <field name="name">hospital.pharmacy.contract.form</field>
+        <field name="model">hospital.pharmacy</field>
+        <field name="inherit_id" ref="view_hospital_pharmacy_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <button name="action_submit_contract" position="after">
+                <button name="action_confirm_registration_payment" type="object" string="تأكيد السداد" class="btn-primary" attrs="{'invisible': [('payment_state', '=', 'paid')]}"/>
+                <button name="action_refund_registration_payment" type="object" string="رد السداد" attrs="{'invisible': [('payment_state', '!=', 'paid')]}"/>
+                <button name="action_print_registration_receipt" type="object" string="طباعة الإيصال" attrs="{'invisible': [('payment_state', '!=', 'paid')]}"/>
+                <button name="action_approve_contract" type="object" string="الموافقة وتوليد الكود" class="btn-primary" attrs="{'invisible': [('contract_state', '=', 'approved')]}"/>
+                <button name="action_reject_contract" type="object" string="رفض العقد" attrs="{'invisible': [('contract_state', 'in', ('approved', 'rejected'))]}"/>
+            </button>
+            <field name="area" position="before">
+                <field name="registration_code" readonly="1"/>
+            </field>
+            <notebook position="inside">
+                <page string="السداد">
+                    <group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="registration_fee"/>
+                            <field name="payment_state" readonly="1"/>
+                            <field name="payment_method"/>
+                            <field name="payment_reference"/>
+                        </group>
+                        <group>
+                            <field name="payment_receipt" readonly="1"/>
+                            <field name="payment_date" readonly="1"/>
+                            <field name="payment_confirmed_by" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="action_hospital_pending_pharmacy_contracts" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_hospital_pharmacy_contract_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_hospital_pharmacy_contract_form')})]"/>
+    </record>
+
+    <record id="action_hospital_pharmacy" model="ir.actions.act_window">
+        <field name="name">الصيدليات</field>
+        <field name="res_model">hospital.pharmacy</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_pharmacy_search" model="ir.ui.view">
+        <field name="name">hospital.pharmacy.search</field>
+        <field name="model">hospital.pharmacy</field>
+        <field name="arch" type="xml">
+            <search string="بحث الصيدليات">
+                <field name="name"/>
+                <field name="hospital_id"/>
+                <field name="area"/>
+                <field name="phone"/>
+                <filter name="active" string="النشطة" domain="[('active', '=', True)]"/>
+                <filter name="submitted" string="بانتظار الموافقة" domain="[('contract_state', '=', 'submitted')]"/>
+                <filter name="approved" string="المعتمدة" domain="[('contract_state', '=', 'approved')]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_hospital" string="المستشفى" context="{'group_by': 'hospital_id'}"/>
+                    <filter name="group_area" string="المنطقة" context="{'group_by': 'area'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hospital_prescription_tree" model="ir.ui.view">
+        <field name="name">hospital.prescription.tree</field>
+        <field name="model">hospital.prescription</field>
+        <field name="arch" type="xml">
+            <tree create="true" edit="true" delete="true" decoration-success="state == 'dispensed'" decoration-warning="state == 'partial'">
+                <field name="name"/>
+                <field name="appointment_id"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="pharmacy_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_prescription_form" model="ir.ui.view">
+        <field name="name">hospital.prescription.form</field>
+        <field name="model">hospital.prescription</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة وصفة" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف الوصفة؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                    <button name="action_view_pharmacy_stock" type="object" string="عرض الأدوية المتوفرة"/>
+                    <button name="action_dispense" type="object" string="تأكيد الصرف" class="btn-primary" attrs="{'invisible': [('state', '=', 'dispensed')]}"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="appointment_id"/>
+                            <field name="patient_id" readonly="1"/>
+                            <field name="doctor_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="pharmacy_id" domain="[('contract_state', '=', 'approved'), ('active', '=', True)]"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <field name="medication" placeholder="أدخل الأدوية والجرعات"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hospital_prescription" model="ir.actions.act_window">
+        <field name="name">الوصفات الطبية</field>
+        <field name="res_model">hospital.prescription</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_prescription_search" model="ir.ui.view">
+        <field name="name">hospital.prescription.search</field>
+        <field name="model">hospital.prescription</field>
+        <field name="arch" type="xml">
+            <search string="بحث الوصفات الطبية">
+                <field name="name"/>
+                <field name="appointment_id"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="pharmacy_id"/>
+                <filter name="sent" string="بانتظار الصرف" domain="[('state', '=', 'sent')]"/>
+                <filter name="dispensed" string="تم صرفها" domain="[('state', '=', 'dispensed')]"/>
+                <filter name="unavailable" string="غير متوفرة" domain="[('state', '=', 'unavailable')]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_pharmacy" string="الصيدلية" context="{'group_by': 'pharmacy_id'}"/>
+                    <filter name="group_doctor" string="الطبيب" context="{'group_by': 'doctor_id'}"/>
+                    <filter name="group_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <menuitem id="menu_hospital_prescriptions" name="الوصفات الطبية" parent="menu_hospital_operations" action="action_hospital_prescription" sequence="40"/>
+    <menuitem id="menu_hospital_pharmacies" name="الصيدليات" parent="menu_hospital_partners" action="action_hospital_pharmacy" sequence="30"/>
+
+    <record id="view_hospital_pharmacy_payment_pivot" model="ir.ui.view">
+        <field name="name">hospital.pharmacy.payment.pivot</field>
+        <field name="model">hospital.pharmacy</field>
+        <field name="arch" type="xml">
+            <pivot string="سداد الصيدليات">
+                <field name="payment_date" interval="month" type="row"/>
+                <field name="payment_method" type="col"/>
+                <field name="registration_fee" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_hospital_pharmacy_payments" model="ir.actions.act_window">
+        <field name="name">سداد الصيدليات</field>
+        <field name="res_model">hospital.pharmacy</field>
+        <field name="view_mode">tree,pivot,form</field>
+        <field name="domain">[('payment_state', '=', 'paid')]</field>
+        <field name="context">{'search_default_paid': 1}</field>
+    </record>
+
+    <record id="menu_hospital_pharmacy_payments" model="ir.ui.menu">
+        <field name="name">سداد الصيدليات</field>
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

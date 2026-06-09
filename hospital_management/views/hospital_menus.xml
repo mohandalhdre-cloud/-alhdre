@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_hospital_root" name="المستشفى" sequence="10" groups="base.group_user,hospital_management.group_hospital_user,hospital_management.group_hospital_admin"/>
+    <menuitem id="menu_hospital_operations" name="العمليات" parent="menu_hospital_root" sequence="10"/>
+    <menuitem id="menu_hospital_partners" name="الشبكة الطبية" parent="menu_hospital_root" sequence="20"/>
+    <menuitem id="menu_hospital_reports" name="التقارير" parent="menu_hospital_root" sequence="30"/>
+    <menuitem id="menu_hospital_config" name="الإعدادات" parent="menu_hospital_root" sequence="90" groups="base.group_system,hospital_management.group_hospital_admin"/>
+</odoo>

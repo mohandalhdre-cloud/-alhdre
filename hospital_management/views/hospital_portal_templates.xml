@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="patient_online_registration" name="تسجيل المريض وحجز مقابلة">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure" dir="rtl">
+                <section class="py-5 bg-light">
+                    <div class="container" style="max-width: 920px;">
+                        <div class="mb-4">
+                            <h1>حجز مقابلة طبية</h1>
+                            <p class="text-muted">اختر المستشفى المعتمد والتخصص والطبيب، ثم أكمل بيانات الحجز.</p>
+                        </div>
+                        <div t-if="error" class="alert alert-danger" role="alert">
+                            <t t-esc="error"/>
+                        </div>
+                        <form action="/hospital/register" method="post" class="card shadow-sm border-0">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">اسم المريض *</label>
+                                        <input type="text" name="patient_name" class="form-control" required="required" t-att-value="submitted.get('patient_name', '')"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">رقم الهاتف *</label>
+                                        <input type="tel" name="phone" class="form-control" required="required" t-att-value="submitted.get('phone', '')"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">العمر *</label>
+                                        <input type="number" name="age" min="1" max="120" class="form-control" required="required" t-att-value="submitted.get('age', '')"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">النوع *</label>
+                                        <select name="gender" class="form-select" required="required">
+                                            <option value="male">ذكر</option>
+                                            <option value="female">أنثى</option>
+                                            <option value="other">آخر</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">المستشفى *</label>
+                                        <select id="hospital_select" name="hospital_id" class="form-select" required="required">
+                                            <option value="">اختر المستشفى</option>
+                                            <t t-foreach="hospitals" t-as="hospital">
+                                                <option t-att-value="hospital.id"><t t-esc="hospital.name"/> - <t t-esc="hospital.area or ''"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">التخصص *</label>
+                                        <select id="specialty_select" class="form-select" required="required">
+                                            <option value="">اختر التخصص</option>
+                                            <t t-foreach="specialties" t-as="specialty">
+                                                <option t-att-value="specialty.id"><t t-esc="specialty.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">الطبيب *</label>
+                                        <select id="doctor_select" name="doctor_id" class="form-select" required="required">
+                                            <option value="">اختر الطبيب</option>
+                                            <t t-foreach="doctors" t-as="doctor">
+                                                <option t-att-value="doctor.id"
+                                                        t-att-data-hospital="doctor.hospital_id.id"
+                                                        t-att-data-specialty="doctor.specialty_id.id"
+                                                        t-att-data-fee="doctor.consultation_fee">
+                                                    <t t-esc="doctor.name"/> - <t t-esc="doctor.specialty_id.name"/>
+                                                </option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">موعد المقابلة *</label>
+                                        <input type="datetime-local" name="appointment_date" class="form-control" required="required"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">طريقة الدفع</label>
+                                        <select name="payment_method" class="form-select">
+                                            <option value="cash">نقداً في الاستقبال</option>
+                                            <option value="bank">تحويل بنكي</option>
+                                            <option value="card">بطاقة مصرفية</option>
+                                            <option value="mobile">دفع إلكتروني</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">رسوم المقابلة</label>
+                                        <input id="consultation_fee" type="text" class="form-control" readonly="readonly" value="تظهر بعد اختيار الطبيب"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white p-4">
+                                <button type="submit" class="btn btn-primary px-4">إرسال طلب الحجز</button>
+                                <a href="/hospital/track" class="btn btn-outline-secondary">متابعة حجز سابق</a>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+                <script type="text/javascript">
+                    document.addEventListener("DOMContentLoaded", function () {
+                        const hospital = document.getElementById("hospital_select");
+                        const specialty = document.getElementById("specialty_select");
+                        const doctor = document.getElementById("doctor_select");
+                        const fee = document.getElementById("consultation_fee");
+                        const filterDoctors = function () {
+                            const hospitalId = hospital.value;
+                            const specialtyId = specialty.value;
+                            Array.from(doctor.options).forEach(function (option, index) {
+                                if (index === 0) return;
+                                option.hidden = Boolean(
+                                    (hospitalId &amp;&amp; option.dataset.hospital !== hospitalId) ||
+                                    (specialtyId &amp;&amp; option.dataset.specialty !== specialtyId)
+                                );
+                            });
+                            doctor.value = "";
+                            fee.value = "تظهر بعد اختيار الطبيب";
+                        };
+                        hospital.addEventListener("change", filterDoctors);
+                        specialty.addEventListener("change", filterDoctors);
+                        doctor.addEventListener("change", function () {
+                            const selected = doctor.options[doctor.selectedIndex];
+                            fee.value = selected &amp;&amp; selected.dataset.fee ? selected.dataset.fee : "تظهر بعد اختيار الطبيب";
+                        });
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+
+    <template id="patient_online_registration_success" name="نجاح تسجيل المريض">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure" dir="rtl">
+                <section class="py-5">
+                    <div class="container" style="max-width: 760px;">
+                        <div class="alert alert-success p-4">
+                            <h1 class="h3">تم استلام طلب الحجز</h1>
+                            <p>المستشفى: <strong t-field="hospital.name"/></p>
+                            <p>الطبيب: <strong t-field="doctor.name"/></p>
+                            <p t-if="appointment.payment_state == 'paid'">رقم المتابعة: <strong t-field="appointment.name"/></p>
+                            <p t-else="">رقم المتابعة: <strong>سيصدر بعد اعتماد السداد من قسم الحسابات</strong></p>
+                            <p>حالة الدفع: <strong t-field="appointment.payment_state"/></p>
+                            <p class="mb-0">يصبح الحجز مؤكداً بعد سداد رسوم المقابلة وتأكيد الدفع من المستشفى.</p>
+                        </div>
+                        <a t-if="appointment.payment_state == 'paid'" href="/hospital/track" class="btn btn-primary">متابعة الحجز</a>
+                        <a href="/hospital/register" class="btn btn-outline-secondary">حجز جديد</a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="patient_tracking_page" name="متابعة ملف المريض">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure" dir="rtl">
+                <section class="py-5 bg-light">
+                    <div class="container" style="max-width: 820px;">
+                        <h1>متابعة الحجز والنتائج</h1>
+                        <p class="text-muted">أدخل رقم المتابعة ورقم الهاتف المسجل لحماية خصوصية الملف.</p>
+                        <div t-if="error" class="alert alert-danger"><t t-esc="error"/></div>
+                        <form action="/hospital/track" method="post" class="card card-body shadow-sm border-0 mb-4">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-5">
+                                    <label class="form-label">رقم المتابعة</label>
+                                    <input name="tracking_code" class="form-control" required="required" t-att-value="submitted.get('tracking_code', '')"/>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label">رقم الهاتف</label>
+                                    <input name="phone" class="form-control" required="required" t-att-value="submitted.get('phone', '')"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-primary w-100" type="submit">بحث</button>
+                                </div>
+                            </div>
+                        </form>
+                        <div t-if="appointment" class="card shadow-sm border-0">
+                            <div class="card-body">
+                                <h2 class="h4"><t t-esc="appointment.patient_id.name"/></h2>
+                                <p>رقم المتابعة: <strong t-field="appointment.name"/></p>
+                                <p>المستشفى: <strong t-field="appointment.hospital_id.name"/></p>
+                                <p>الطبيب: <strong t-field="appointment.doctor_id.name"/></p>
+                                <p>موعد المقابلة: <strong t-field="appointment.appointment_date"/></p>
+                                <p>حالة المقابلة: <strong t-field="appointment.state"/></p>
+                                <p>حالة الدفع: <strong t-field="appointment.payment_state"/></p>
+                                <hr/>
+                                <h3 class="h5">نتائج الفحوصات</h3>
+                                <div t-if="not appointment.lab_order_ids">لا توجد فحوصات مسجلة.</div>
+                                <div t-foreach="appointment.lab_order_ids" t-as="order" class="mb-3">
+                                    <strong t-field="order.test_id.name"/>:
+                                    <t t-if="order.state == 'done'">
+                                        <span t-if="order.result_choice" t-field="order.result_choice"/>
+                                        <span t-if="order.result_choice and order.result"> - </span>
+                                        <span t-if="order.result" t-field="order.result"/>
+                                    </t>
+                                    <span t-elif="order.payment_state != 'paid'">بانتظار اعتماد سداد الفحص من قسم الحسابات</span>
+                                    <span t-else="">النتيجة لم تصدر بعد</span>
+                                </div>
+                                <h3 class="h5 mt-4">الوصفات الطبية</h3>
+                                <div t-if="not appointment.prescription_ids">لا توجد وصفات مسجلة.</div>
+                                <div t-foreach="appointment.prescription_ids" t-as="prescription" class="mb-2">
+                                    <span t-field="prescription.medication"/>
+                                    <span class="badge bg-secondary" t-field="prescription.state"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <record id="menu_patient_registration" model="website.menu">
+        <field name="name">حجز مقابلة</field>
+        <field name="url">/hospital/register</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="menu_patient_tracking" model="website.menu">
+        <field name="name">متابعة المريض</field>
+        <field name="url">/hospital/track</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">21</field>
+    </record>
+</odoo>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_user_profile_tree" model="ir.ui.view">
+        <field name="name">hospital.user.profile.tree</field>
+        <field name="model">hospital.user.profile</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="role"/>
+                <field name="hospital_id"/>
+                <field name="registration_code"/>
+                <field name="doctor_id"/>
+                <field name="lab_id"/>
+                <field name="pharmacy_id"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_user_profile_form" model="ir.ui.view">
+        <field name="name">hospital.user.profile.form</field>
+        <field name="model">hospital.user.profile</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة مستخدم" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_apply_user_role" type="object" string="تطبيق صلاحيات المستخدم" class="btn-primary"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف مستخدم المستشفى؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="user_id"/>
+                            <field name="role"/>
+                            <field name="registration_code" required="1"/>
+                        </group>
+                        <group>
+                            <field name="hospital_id" attrs="{'invisible': [('role', 'not in', ('admin', 'reception', 'accountant', 'doctor'))], 'required': [('role', 'in', ('admin', 'reception', 'accountant'))]}"/>
+                            <field name="doctor_id" attrs="{'invisible': [('role', '!=', 'doctor')], 'required': [('role', '=', 'doctor')]}"/>
+                            <field name="lab_id" attrs="{'invisible': [('role', '!=', 'lab')], 'required': [('role', '=', 'lab')]}"/>
+                            <field name="pharmacy_id" attrs="{'invisible': [('role', '!=', 'pharmacy')], 'required': [('role', '=', 'pharmacy')]}"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hospital_user_profile" model="ir.actions.act_window">
+        <field name="name">مستخدمو المستشفى</field>
+        <field name="res_model">hospital.user.profile</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hospital_user_profile_search" model="ir.ui.view">
+        <field name="name">hospital.user.profile.search</field>
+        <field name="model">hospital.user.profile</field>
+        <field name="arch" type="xml">
+            <search string="بحث مستخدمي المستشفى">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="hospital_id"/>
+                <field name="role"/>
+                <filter name="active" string="النشطون" domain="[('active', '=', True)]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_hospital" string="المستشفى" context="{'group_by': 'hospital_id'}"/>
+                    <filter name="group_role" string="الدور" context="{'group_by': 'role'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_odoo_users" model="ir.actions.act_window">
+        <field name="name">مستخدمو Odoo</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_hospital_user_profiles" name="مستخدمو المستشفى" parent="menu_hospital_config" action="action_hospital_user_profile" sequence="30"/>
+    <menuitem id="menu_hospital_odoo_users" name="مستخدمو Odoo" parent="menu_hospital_config" action="action_hospital_odoo_users" sequence="40" groups="base.group_system"/>
+</odoo>

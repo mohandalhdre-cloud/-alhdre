@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_appointment_tree" model="ir.ui.view">
+        <field name="name">hospital.appointment.tree</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <tree create="true" edit="true" delete="true" decoration-success="payment_state == 'paid'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="hospital_id"/>
+                <field name="doctor_id"/>
+                <field name="specialty_id"/>
+                <field name="appointment_date"/>
+                <field name="paid_amount" sum="إجمالي الإيرادات"/>
+                <field name="payment_state"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_appointment_form" model="ir.ui.view">
+        <field name="name">hospital.appointment.form</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة مقابلة" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_view_available_medicines" type="object" string="الأدوية المتوفرة" icon="fa-medkit"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف المقابلة؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                    <button name="action_confirm_payment" type="object" string="اعتماد السداد وتوليد كود المتابعة" class="btn-primary" attrs="{'invisible': [('payment_state', '=', 'paid')]}" groups="hospital_management.group_hospital_accountant,hospital_management.group_hospital_admin,base.group_system"/>
+                    <button name="action_start_consultation" type="object" string="بدء المقابلة" attrs="{'invisible': [('state', 'not in', ('paid', 'booked'))]}"/>
+                    <button name="action_done" type="object" string="إكمال" attrs="{'invisible': [('state', 'in', ('done', 'cancelled'))]}"/>
+                    <button name="action_cancel" type="object" string="إلغاء" attrs="{'invisible': [('state', '=', 'cancelled')]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="booked,paid,in_consultation,lab_requested,lab_done,prescribed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="hospital_id" readonly="1"/>
+                            <field name="doctor_id"/>
+                            <field name="specialty_id" readonly="1"/>
+                            <field name="appointment_date"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="consultation_fee"/>
+                            <field name="paid_amount"/>
+                            <field name="payment_method"/>
+                            <field name="payment_reference" attrs="{'required': [('payment_method', '!=', 'cash')]}"/>
+                            <field name="payment_state" readonly="1"/>
+                            <field name="payment_date" readonly="1"/>
+                            <field name="payment_confirmed_by" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="البيانات الطبية">
+                        <field name="diagnosis" placeholder="أدخل التشخيص"/>
+                        <field name="treatment_plan" placeholder="أدخل الخطة العلاجية"/>
+                    </group>
+                    <notebook>
+                        <page string="طلبات الفحص">
+                            <field name="lab_order_ids">
+                                <tree editable="bottom">
+                                    <field name="name" readonly="1"/>
+                                    <field name="test_id"/>
+                                    <field name="available_lab_ids" invisible="1"/>
+                                    <field name="lab_id" domain="[('id', 'in', available_lab_ids)]" options="{'no_create': True}"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="test_fee"/>
+                                    <field name="paid_amount"/>
+                                    <field name="payment_state" readonly="1"/>
+                                    <field name="result_choice" attrs="{'readonly': [('payment_state', '!=', 'paid')]}"/>
+                                    <field name="result" optional="hide" attrs="{'readonly': [('payment_state', '!=', 'paid')]}"/>
+                                    <field name="state" readonly="1"/>
+                                    <field name="result_date" readonly="1"/>
+                                    <button name="action_send_result"
+                                            type="object"
+                                            string="اعتماد النتيجة"
+                                            icon="fa-check"
+                                            attrs="{'invisible': ['|', ('payment_state', '!=', 'paid'), ('state', 'in', ['done', 'cancelled'])]}"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="الوصفات الطبية">
+                            <field name="prescription_ids">
+                                <tree editable="bottom">
+                                    <field name="name" readonly="1"/>
+                                    <field name="pharmacy_id"/>
+                                    <field name="medication"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="التقارير الطبية">
+                            <field name="medical_report_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_appointment_search" model="ir.ui.view">
+        <field name="name">hospital.appointment.search</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="hospital_id"/>
+                <field name="doctor_id"/>
+                <field name="specialty_id"/>
+                <filter name="paid" string="المدفوعة" domain="[('payment_state','=','paid')]"/>
+                <filter name="today" string="اليوم" domain="[('appointment_date','&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')), ('appointment_date','&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_hospital" string="المستشفى" context="{'group_by': 'hospital_id'}"/>
+                    <filter name="group_doctor" string="الطبيب" context="{'group_by': 'doctor_id'}"/>
+                    <filter name="group_specialty" string="التخصص" context="{'group_by': 'specialty_id'}"/>
+                    <filter name="group_payment" string="حالة الدفع" context="{'group_by': 'payment_state'}"/>
+                    <filter name="group_month" string="الشهر" context="{'group_by': 'appointment_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hospital_appointment_pivot" model="ir.ui.view">
+        <field name="name">hospital.appointment.pivot</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <pivot string="تحليل الإيرادات">
+                <field name="doctor_id" type="row"/>
+                <field name="appointment_date" interval="month" type="col"/>
+                <field name="paid_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hospital_appointment_graph" model="ir.ui.view">
+        <field name="name">hospital.appointment.graph</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <graph string="الإيرادات" type="bar">
+                <field name="appointment_date" interval="month"/>
+                <field name="paid_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_hospital_appointment" model="ir.actions.act_window">
+        <field name="name">المقابلات</field>
+        <field name="res_model">hospital.appointment</field>
+        <field name="view_mode">tree,form,pivot,graph</field>
+    </record>
+
+    <record id="action_hospital_revenue" model="ir.actions.act_window">
+        <field name="name">الإيرادات</field>
+        <field name="res_model">hospital.appointment</field>
+        <field name="view_mode">pivot,graph,tree</field>
+        <field name="domain">[('payment_state','=','paid')]</field>
+        <field name="context">{'search_default_paid': 1, 'search_default_group_month': 1}</field>
+    </record>
+
+    <menuitem id="menu_hospital_appointments" name="المقابلات" parent="menu_hospital_operations" action="action_hospital_appointment" sequence="20"/>
+    <menuitem id="menu_hospital_revenue" name="الإيرادات" parent="menu_hospital_reports" action="action_hospital_revenue" sequence="10"/>
+</odoo>

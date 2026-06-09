@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_medical_report_tree" model="ir.ui.view">
+        <field name="name">hospital.medical.report.tree</field>
+        <field name="model">hospital.medical.report</field>
+        <field name="arch" type="xml">
+            <tree create="true" edit="true" delete="true" decoration-success="state == 'confirmed'">
+                <field name="name"/>
+                <field name="appointment_id"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="report_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hospital_medical_report_form" model="ir.ui.view">
+        <field name="name">hospital.medical.report.form</field>
+        <field name="model">hospital.medical.report</field>
+        <field name="arch" type="xml">
+            <form create="true" edit="true" delete="true">
+                <header>
+                    <button name="action_create_new" type="object" string="إضافة تقرير" class="btn-primary"/>
+                    <button name="action_edit_record" type="object" string="تعديل"/>
+                    <button name="action_delete_record" type="object" string="حذف" confirm="هل أنت متأكد من حذف التقرير الطبي؟" groups="hospital_management.group_hospital_admin,base.group_system"/>
+                    <button name="action_confirm" type="object" string="اعتماد التقرير" class="btn-primary" attrs="{'invisible': [('state', '=', 'confirmed')]}"/>
+                    <button name="%(action_report_hospital_medical_report)d" type="action" string="طباعة التقرير"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="appointment_id"/>
+                            <field name="patient_id" readonly="1"/>
+                            <field name="doctor_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="report_date"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <group string="تفاصيل التقرير">
+                        <field name="diagnosis"/>
+                        <field name="lab_summary"/>
+                        <field name="treatment"/>
+                        <field name="recommendations"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hospital_medical_report_search" model="ir.ui.view">
+        <field name="name">hospital.medical.report.search</field>
+        <field name="model">hospital.medical.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="appointment_id"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <filter name="confirmed" string="المعتمدة" domain="[('state','=','confirmed')]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter name="group_doctor" string="الطبيب" context="{'group_by':'doctor_id'}"/>
+                    <filter name="group_month" string="الشهر" context="{'group_by':'report_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hospital_medical_report" model="ir.actions.act_window">
+        <field name="name">التقارير الطبية</field>
+        <field name="res_model">hospital.medical.report</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_hospital_medical_reports_operations" name="التقارير الطبية" parent="menu_hospital_operations" action="action_hospital_medical_report" sequence="50"/>
+    <menuitem id="menu_hospital_medical_reports" name="التقارير الطبية" parent="menu_hospital_reports" action="action_hospital_medical_report" sequence="20"/>
+</odoo>

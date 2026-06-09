@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="specialty_internal" model="hospital.specialty">
+        <field name="name">الباطنية</field>
+    </record>
+    <record id="specialty_pediatrics" model="hospital.specialty">
+        <field name="name">الأطفال</field>
+    </record>
+    <record id="specialty_cardiology" model="hospital.specialty">
+        <field name="name">القلب</field>
+    </record>
+    <record id="specialty_orthopedics" model="hospital.specialty">
+        <field name="name">العظام</field>
+    </record>
+
+    <record id="lab_test_cbc" model="hospital.lab.test">
+        <field name="name">صورة دم كاملة</field>
+    </record>
+    <record id="lab_test_fbs" model="hospital.lab.test">
+        <field name="name">سكر صائم</field>
+    </record>
+    <record id="lab_test_liver" model="hospital.lab.test">
+        <field name="name">وظائف الكبد</field>
+    </record>
+    <record id="lab_test_kidney" model="hospital.lab.test">
+        <field name="name">وظائف الكلى</field>
+    </record>
+    <record id="lab_test_ecg" model="hospital.lab.test">
+        <field name="name">تخطيط القلب</field>
+    </record>
+
+    <record id="medicine_paracetamol" model="hospital.medicine">
+        <field name="name">باراسيتامول</field>
+        <field name="generic_name">Paracetamol</field>
+        <field name="medicine_type">tablet</field>
+        <field name="strength">500 mg</field>
+    </record>
+    <record id="medicine_amoxicillin" model="hospital.medicine">
+        <field name="name">أموكسيسيلين</field>
+        <field name="generic_name">Amoxicillin</field>
+        <field name="medicine_type">capsule</field>
+        <field name="strength">500 mg</field>
+    </record>
+    <record id="medicine_insulin" model="hospital.medicine">
+        <field name="name">إنسولين</field>
+        <field name="generic_name">Insulin</field>
+        <field name="medicine_type">injection</field>
+    </record>
+</odoo>
